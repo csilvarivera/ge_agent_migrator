@@ -1,0 +1,29 @@
+# Ignore Git files
+.git
+.gitignore
+
+# Ignore environment configurations
+.env
+.env.*
+
+# Ignore local Python virtual environments and dependency caches
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Ignore documentation and meta-information
+README.md
+LICENSE
+
+# Ignore system files
+.DS_Store
+Thumbs.db
+
+# Ignore Docker/Build outputs we don't need inside the image context
+Dockerfile
+.dockerignore

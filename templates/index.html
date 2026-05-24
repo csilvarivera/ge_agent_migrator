@@ -1,0 +1,965 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gemini Enterprise - Agent Migrator</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+    <!-- Font Awesome for premium icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg-primary: #f8fafd;
+            --bg-secondary: #f0f4f9;
+            --bg-card: rgba(255, 255, 255, 0.85);
+            --border-color: rgba(0, 0, 0, 0.06);
+            --text-primary: #1f1f1f;
+            --text-secondary: #474747;
+            --text-muted: #757575;
+            --gemini-purple: #6c2bd9;
+            --gemini-blue: #1a73e8;
+            --gemini-cyan: #007b83;
+            --gemini-gradient: linear-gradient(135deg, #9333ea 0%, #1a73e8 50%, #00acc1 100%);
+            --success: #137333;
+            --error: #c5221f;
+            --font-sans: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+            --font-mono: 'Space Grotesk', monospace;
+            --shadow-glow: 0 4px 20px 0 rgba(26, 115, 232, 0.12);
+            --card-shadow: 0 8px 30px rgba(0, 0, 0, 0.03);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            transition: background-color 0.3s ease, border-color 0.3s ease;
+        }
+
+        body {
+            font-family: var(--font-sans);
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(circle at 80% 20%, rgba(147, 51, 234, 0.05) 0%, transparent 40%),
+                radial-gradient(circle at 10% 70%, rgba(26, 115, 232, 0.05) 0%, transparent 50%);
+            background-attachment: fixed;
+        }
+
+        /* Header & Navigation */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.2rem 3rem;
+            border-bottom: 1px solid var(--border-color);
+            background: rgba(248, 250, 253, 0.8);
+            backdrop-filter: blur(16px);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 1.4rem;
+            font-weight: 700;
+            background: var(--gemini-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .logo i {
+            -webkit-text-fill-color: initial;
+            background: var(--gemini-gradient);
+            background-clip: text;
+            color: transparent;
+            font-size: 1.6rem;
+        }
+
+        .badge {
+            font-size: 0.7rem;
+            padding: 0.2rem 0.6rem;
+            border-radius: 100px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .badge-premium {
+            background: var(--gemini-gradient);
+            color: #ffffff;
+            box-shadow: var(--shadow-glow);
+        }
+
+        /* Layout Grid */
+        .container {
+            max-width: 1400px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+            display: grid;
+            grid-template-columns: 400px 1fr;
+            gap: 2rem;
+        }
+
+        @media (max-width: 1024px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Panels / Cards (Glassmorphism) */
+        .panel {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 28px;
+            padding: 2rem;
+            backdrop-filter: blur(20px);
+            box-shadow: var(--card-shadow);
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .panel-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 1rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .panel-title i {
+            color: var(--gemini-blue);
+        }
+
+        /* Form Elements */
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            letter-spacing: 0.01em;
+        }
+
+        .input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .input-wrapper i {
+            position: absolute;
+            left: 1.1rem;
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        input[type="text"], select {
+            width: 100%;
+            background: #ffffff;
+            border: 1px solid rgba(0, 0, 0, 0.12);
+            border-radius: 16px;
+            padding: 0.85rem 1.2rem 0.85rem 2.8rem;
+            color: var(--text-primary);
+            font-family: var(--font-sans);
+            font-size: 0.95rem;
+            outline: none;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.01);
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        select {
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%23757575'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 1.2rem center;
+            background-size: 1rem;
+        }
+
+        input[type="text"]:focus, select:focus {
+            border-color: var(--gemini-blue);
+            box-shadow: 0 0 0 4px rgba(26, 115, 232, 0.15);
+            background: #ffffff;
+        }
+
+        /* Premium Glowing Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+            background: #ffffff;
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            border-radius: 16px;
+            padding: 0.9rem 1.5rem;
+            color: var(--text-secondary);
+            font-family: var(--font-sans);
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.02);
+        }
+
+        .btn:hover {
+            background: #f6f8fc;
+            border-color: rgba(0, 0, 0, 0.2);
+            color: var(--text-primary);
+            transform: translateY(-1px);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-primary {
+            background: var(--gemini-gradient);
+            border: none;
+            color: #ffffff !important;
+            box-shadow: var(--shadow-glow);
+        }
+
+        .btn-primary:hover {
+            filter: brightness(1.05);
+            box-shadow: 0 6px 24px 0 rgba(26, 115, 232, 0.25);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+            box-shadow: none !important;
+            filter: none !important;
+            background: rgba(0, 0, 0, 0.08) !important;
+            color: var(--text-muted) !important;
+        }
+
+        /* Tabs Layout */
+        .tabs {
+            display: flex;
+            gap: 0.5rem;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 1px;
+            margin-bottom: 1.5rem;
+        }
+
+        .tab {
+            padding: 0.75rem 1.25rem;
+            color: var(--text-secondary);
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .tab:hover {
+            color: var(--text-primary);
+        }
+
+        .tab.active {
+            color: var(--gemini-blue);
+            border-bottom-color: var(--gemini-blue);
+        }
+
+        .tab.disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .tab-badge {
+            font-size: 0.65rem;
+            background: rgba(0, 0, 0, 0.05);
+            padding: 0.1rem 0.4rem;
+            border-radius: 4px;
+            color: var(--text-muted);
+        }
+
+        /* Tables and Collapse UI */
+        .table-container {
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            overflow: hidden;
+            background: #ffffff;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.02);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th, td {
+            padding: 1.1rem 1.4rem;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 0.95rem;
+        }
+
+        th {
+            background: #f8fafd;
+            color: var(--text-secondary);
+            font-weight: 600;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        tr.agent-row {
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+
+        tr.agent-row:hover {
+            background: #f8fafd;
+        }
+
+        tr.agent-row.selected {
+            background: rgba(26, 115, 232, 0.04);
+        }
+
+        .chevron-icon {
+            transition: transform 0.2s ease;
+            color: var(--text-muted);
+        }
+
+        .expanded .chevron-icon {
+            transform: rotate(90deg);
+            color: var(--gemini-blue);
+        }
+
+        /* Details Drawer / Collapsed Content */
+        .detail-row {
+            background: #fafafa;
+            display: none;
+        }
+
+        .detail-row.show {
+            display: table-row;
+        }
+
+        .detail-container {
+            padding: 1.5rem 2rem;
+            animation: slideDown 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .detail-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1rem;
+        }
+
+        .detail-card {
+            background: #ffffff;
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 1.25rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.02);
+        }
+
+        .detail-card-title {
+            font-size: 0.85rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: var(--gemini-blue);
+            margin-bottom: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* Code blocks styling */
+        pre {
+            background: #f1f3f4;
+            border: 1px solid rgba(0,0,0,0.05);
+            border-radius: 12px;
+            padding: 1rem;
+            overflow-x: auto;
+            font-family: var(--font-mono);
+            font-size: 0.85rem;
+            color: #3c4043;
+            max-height: 250px;
+        }
+
+        /* Checkbox Styling */
+        .checkbox-wrapper {
+            display: flex;
+            align-items: center;
+        }
+
+        .custom-checkbox {
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(0, 0, 0, 0.18);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            background: #ffffff;
+            transition: all 0.15s ease;
+        }
+
+        .custom-checkbox i {
+            font-size: 0.75rem;
+            color: white;
+            display: none;
+        }
+
+        input[type="checkbox"] {
+            display: none;
+        }
+
+        input[type="checkbox"]:checked + .custom-checkbox {
+            background: var(--gemini-gradient);
+            border-color: transparent;
+        }
+
+        input[type="checkbox"]:checked + .custom-checkbox i {
+            display: block;
+        }
+
+        /* Empty and Loading State */
+        .empty-state, .loading-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 4rem 2rem;
+            text-align: center;
+            color: var(--text-secondary);
+            gap: 1rem;
+        }
+
+        .loading-spinner {
+            width: 48px;
+            height: 48px;
+            border: 3px solid rgba(26, 115, 232, 0.1);
+            border-radius: 50%;
+            border-top-color: var(--gemini-blue);
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Custom Toast Notifications */
+        .toast-container {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .toast {
+            background: #ffffff;
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 1.1rem 1.5rem;
+            color: var(--text-primary);
+            min-width: 320px;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            backdrop-filter: blur(8px);
+            transform: translateY(50px);
+            opacity: 0;
+            animation: slideIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes slideIn {
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .toast.success {
+            border-left: 5px solid var(--success);
+        }
+
+        .toast.success i {
+            color: var(--success);
+        }
+
+        .toast.error {
+            border-left: 5px solid var(--error);
+        }
+
+        .toast.error i {
+            color: var(--error);
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">
+            <i class="fa-solid fa-wand-magic-sparkles"></i>
+            <span>Gemini Enterprise</span>
+            <span class="badge badge-premium">Migrator</span>
+        </div>
+        <div class="header-actions">
+            <a href="https://discoveryengine.googleapis.com" target="_blank" class="btn" style="padding: 0.5rem 1rem; font-size: 0.85rem;">
+                <i class="fa-solid fa-book"></i> API Reference
+            </a>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- Left Column: Configuration -->
+        <div class="panel">
+            <div class="panel-title">
+                <i class="fa-solid fa-circle-nodes"></i>
+                <span>Migration Scope</span>
+            </div>
+
+            <!-- Source Details -->
+            <h4 style="font-size: 0.9rem; color: var(--gemini-purple); text-transform: uppercase; font-weight: 700; letter-spacing: 0.05em;">Source Environment</h4>
+            <div class="form-group">
+                <label for="src_project">Google Cloud Project</label>
+                <div class="input-wrapper">
+                    <i class="fa-solid fa-cloud"></i>
+                    <input type="text" id="src_project" value="{{ config.SOURCE_PROJECT }}" placeholder="source-project-id">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="src_location">Location</label>
+                <div class="input-wrapper">
+                    <i class="fa-solid fa-location-dot"></i>
+                    <select id="src_location">
+                        <option value="global" {% if config.SOURCE_LOCATION == 'global' %}selected{% endif %}>global</option>
+                        <option value="us" {% if config.SOURCE_LOCATION == 'us' %}selected{% endif %}>us</option>
+                        <option value="eu" {% if config.SOURCE_LOCATION == 'eu' %}selected{% endif %}>eu</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="src_app_id">Origin GE App ID</label>
+                <div class="input-wrapper">
+                    <i class="fa-solid fa-server"></i>
+                    <input type="text" id="src_app_id" value="{{ config.SOURCE_APP_ID }}" placeholder="origin-app-id">
+                </div>
+            </div>
+
+            <!-- Divider line -->
+            <div style="border-top: 1px solid var(--border-color); margin: 0.5rem 0;"></div>
+
+            <!-- Target Details -->
+            <h4 style="font-size: 0.9rem; color: var(--gemini-cyan); text-transform: uppercase; font-weight: 700; letter-spacing: 0.05em;">Target Environment</h4>
+            <div class="form-group">
+                <label for="tgt_project">Google Cloud Project</label>
+                <div class="input-wrapper">
+                    <i class="fa-solid fa-cloud-arrow-up"></i>
+                    <input type="text" id="tgt_project" value="{{ config.TARGET_PROJECT }}" placeholder="target-project-id">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="tgt_location">Location</label>
+                <div class="input-wrapper">
+                    <i class="fa-solid fa-location-dot"></i>
+                    <select id="tgt_location">
+                        <option value="global" {% if config.TARGET_LOCATION == 'global' %}selected{% endif %}>global</option>
+                        <option value="us" {% if config.TARGET_LOCATION == 'us' %}selected{% endif %}>us</option>
+                        <option value="eu" {% if config.TARGET_LOCATION == 'eu' %}selected{% endif %}>eu</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="tgt_app_id">Target GE App ID</label>
+                <div class="input-wrapper">
+                    <i class="fa-solid fa-network-wired"></i>
+                    <input type="text" id="tgt_app_id" value="{{ config.TARGET_APP_ID }}" placeholder="target-app-id">
+                </div>
+            </div>
+
+            <button id="btn_search" class="btn btn-primary" style="margin-top: 1rem;">
+                <i class="fa-solid fa-magnifying-glass"></i> Search Agents
+            </button>
+        </div>
+
+        <!-- Right Column: Contents Explorer -->
+        <div class="panel" style="min-height: 600px;">
+            <div class="tabs">
+                <div class="tab active" data-tab="user-agents">
+                    <i class="fa-solid fa-users-gears"></i> Low-Code Agents
+                </div>
+                <div class="tab disabled" title="Coming soon">
+                    <i class="fa-solid fa-brain"></i> ADK Agents <span class="tab-badge">Soon</span>
+                </div>
+                <div class="tab disabled" title="Coming soon">
+                    <i class="fa-solid fa-cubes"></i> Skills & Plugins <span class="tab-badge">Soon</span>
+                </div>
+            </div>
+
+            <!-- Dynamic State Containers -->
+            <div id="state_empty" class="empty-state">
+                <i class="fa-solid fa-box-open" style="font-size: 3.5rem; color: var(--text-muted);"></i>
+                <h3 style="font-weight: 600; color: var(--text-primary);">No Search Performed</h3>
+                <p style="font-size: 0.95rem; max-width: 400px;">Specify your environment details on the left, then click "Search Agents" to fetch active agents.</p>
+            </div>
+
+            <div id="state_loading" class="loading-state" style="display: none;">
+                <div class="loading-spinner"></div>
+                <h3 style="font-weight: 600; color: var(--text-primary);">Querying Discovery Engine...</h3>
+                <p style="font-size: 0.95rem;">Fetching assistants from Google Cloud platform v1alpha REST endpoint.</p>
+            </div>
+
+            <div id="state_results" style="display: none; flex-direction: column; gap: 1.5rem;">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <h3 style="font-weight: 600;" id="count_label">Found 0 user-created agents</h3>
+                        <p style="font-size: 0.85rem; color: var(--text-secondary);">Only showing low-code agents containing lowCodeAgentDefinition</p>
+                    </div>
+                    <button class="btn btn-primary btn-migrate-action" disabled>
+                        <i class="fa-solid fa-paper-plane"></i> Migrate Selected (<span class="selected_count_span">0</span>)
+                    </button>
+                </div>
+
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th style="width: 50px; text-align: center;">
+                                    <label class="checkbox-wrapper" style="justify-content: center;">
+                                        <input type="checkbox" id="select_all">
+                                        <span class="custom-checkbox"><i class="fa-solid fa-check"></i></span>
+                                    </label>
+                                </th>
+                                <th style="width: 50px;"></th>
+                                <th>Agent Name</th>
+                                <th>Agent Type</th>
+                                <th>Permission Scope</th>
+                            </tr>
+                        </thead>
+                        <tbody id="agents_tbody">
+                            <!-- Dynamically populated -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Bottom Migrate Button -->
+                <div style="display: flex; justify-content: flex-end; margin-top: 0.5rem;">
+                    <button class="btn btn-primary btn-migrate-action" disabled>
+                        <i class="fa-solid fa-paper-plane"></i> Migrate Selected (<span class="selected_count_span">0</span>)
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Container for interactive notifications -->
+    <div class="toast-container" id="toast_container"></div>
+
+    <!-- Premium Footer Disclaimer -->
+    <footer style="margin-top: auto; padding: 2rem; border-top: 1px solid var(--border-color); text-align: center; font-size: 0.85rem; color: var(--text-muted); background: rgba(248, 250, 253, 0.6); backdrop-filter: blur(10px);">
+        <p style="margin-bottom: 0.4rem;"><i class="fa-solid fa-circle-info" style="margin-right: 4px; color: var(--gemini-blue);"></i> <strong>Disclaimer:</strong> This is not an official Google product.</p>
+        <p>Licensed under the <a href="https://www.apache.org/licenses/LICENSE-2.0" target="_blank" style="color: var(--gemini-blue); text-decoration: none; font-weight: 500;">Apache License, Version 2.0</a>. See the LICENSE file for details.</p>
+    </footer>
+
+    <script>
+        let loadedAgents = [];
+
+        // Helper: Display beautiful premium toasts
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast_container');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            
+            const icon = type === 'success' ? 'fa-circle-check' : 'fa-circle-exclamation';
+            toast.innerHTML = `
+                <i class="fa-solid ${icon}" style="font-size: 1.2rem;"></i>
+                <div style="flex: 1; font-size: 0.9rem; font-weight: 500;">${message}</div>
+            `;
+            
+            container.appendChild(toast);
+            
+            // Slide-out & destroy after 4 seconds
+            setTimeout(() => {
+                toast.style.animation = 'slideIn 0.3s ease reverse forwards';
+                setTimeout(() => toast.remove(), 300);
+            }, 4000);
+        }
+
+        // Search Action
+        document.getElementById('btn_search').addEventListener('click', async () => {
+            const searchBtn = document.getElementById('btn_search');
+            const sourceProject = document.getElementById('src_project').value.trim();
+            const sourceLocation = document.getElementById('src_location').value;
+            const sourceAppId = document.getElementById('src_app_id').value.trim();
+
+            if (!sourceProject || !sourceAppId) {
+                showToast("Please fill in all Source Environment fields", "error");
+                return;
+            }
+
+            // Toggle states
+            searchBtn.disabled = true;
+            document.getElementById('state_empty').style.display = 'none';
+            document.getElementById('state_results').style.display = 'none';
+            document.getElementById('state_loading').style.display = 'flex';
+
+            try {
+                const response = await fetch('/api/list-agents', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        source_project: sourceProject,
+                        source_location: sourceLocation,
+                        source_app_id: sourceAppId
+                    })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.error || "Failed listing agents");
+                }
+
+                // Filter lowCodeAgentDefinition agents only
+                loadedAgents = (data.agents || []).filter(a => a.isUserAgent);
+                
+                renderAgentsTable();
+                showToast(`Successfully loaded ${loadedAgents.length} user agents!`);
+            } catch (err) {
+                console.error(err);
+                showToast(err.message, "error");
+                document.getElementById('state_empty').style.display = 'flex';
+            } finally {
+                searchBtn.disabled = false;
+                document.getElementById('state_loading').style.display = 'none';
+            }
+        });
+
+        // Render Table Content
+        function renderAgentsTable() {
+            const tbody = document.getElementById('agents_tbody');
+            const resultsState = document.getElementById('state_results');
+            const emptyState = document.getElementById('state_empty');
+            
+            tbody.innerHTML = '';
+            document.getElementById('select_all').checked = false;
+            updateMigrateButtonState();
+
+            if (loadedAgents.length === 0) {
+                resultsState.style.display = 'none';
+                emptyState.style.display = 'flex';
+                emptyState.querySelector('h3').innerText = "No User Agents Found";
+                emptyState.querySelector('p').innerText = "Query succeeded, but no user-created (low-code) agents exist in the specified app.";
+                return;
+            }
+
+            emptyState.style.display = 'none';
+            resultsState.style.display = 'flex';
+            document.getElementById('count_label').innerText = `Found ${loadedAgents.length} user-created agents`;
+
+            loadedAgents.forEach((agent, index) => {
+                // Create row element
+                const row = document.createElement('tr');
+                row.className = 'agent-row';
+                row.dataset.id = agent.id;
+                row.dataset.index = index;
+                
+                row.innerHTML = `
+                    <td style="text-align: center;" onclick="event.stopPropagation()">
+                        <label class="checkbox-wrapper" style="justify-content: center;">
+                            <input type="checkbox" class="agent-checkbox" data-id="${agent.id}">
+                            <span class="custom-checkbox"><i class="fa-solid fa-check"></i></span>
+                        </label>
+                    </td>
+                    <td style="text-align: center;">
+                        <i class="fa-solid fa-chevron-right chevron-icon"></i>
+                    </td>
+                    <td style="font-weight: 600;">${agent.displayName}</td>
+                    <td>
+                        <span style="color: #c084fc; font-weight: 500; font-family: var(--font-mono); font-size: 0.85rem;">
+                            <i class="fa-solid fa-user-astronaut" style="margin-right: 4px;"></i> ${agent.type}
+                        </span>
+                    </td>
+                    <td>
+                        <span style="color: var(--gemini-cyan); font-weight: 500; font-size: 0.85rem;">
+                            <i class="fa-solid fa-shield-halved" style="margin-right: 4px;"></i> ${agent.permissionScope}
+                        </span>
+                    </td>
+                `;
+
+                // Create collapsible details row
+                const detailRow = document.createElement('tr');
+                detailRow.className = 'detail-row';
+                detailRow.id = `detail-${agent.id}`;
+
+                // Formatting prompt or instructions preview
+                const lowCodeDef = agent.rawDefinition.lowCodeAgentDefinition || {};
+                const promptContent = lowCodeDef.prompt || "No prompt instructions configured.";
+
+                detailRow.innerHTML = `
+                    <td colspan="5">
+                        <div class="detail-container">
+                            <div class="detail-grid">
+                                <div class="detail-card">
+                                    <div class="detail-card-title">
+                                        <i class="fa-solid fa-terminal"></i> Agent Prompt / System Instructions
+                                    </div>
+                                    <pre>${escapeHtml(promptContent)}</pre>
+                                </div>
+                                <div class="detail-card">
+                                    <div class="detail-card-title">
+                                        <i class="fa-solid fa-code"></i> Raw lowCodeAgentDefinition Payload
+                                    </div>
+                                    <pre style="color: #818cf8;">${escapeHtml(JSON.stringify(lowCodeDef, null, 2))}</pre>
+                                </div>
+                            </div>
+                        </div>
+                    </td>
+                `;
+
+                tbody.appendChild(row);
+                tbody.appendChild(detailRow);
+
+                // Expand / Collapse logic
+                row.addEventListener('click', () => {
+                    const wasExpanded = row.classList.contains('expanded');
+                    
+                    // Collapse others (optional, let's keep it clean)
+                    document.querySelectorAll('.agent-row').forEach(r => r.classList.remove('expanded'));
+                    document.querySelectorAll('.detail-row').forEach(d => d.classList.remove('show'));
+
+                    if (!wasExpanded) {
+                        row.classList.add('expanded');
+                        detailRow.classList.add('show');
+                    }
+                });
+
+                // Checkbox click tracking
+                const checkbox = row.querySelector('.agent-checkbox');
+                checkbox.addEventListener('change', () => {
+                    row.classList.toggle('selected', checkbox.checked);
+                    updateMigrateButtonState();
+                });
+            });
+        }
+
+        // Escape utility for clean templates
+        function escapeHtml(text) {
+            return text
+                .toString()
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        // Selection controls
+        document.getElementById('select_all').addEventListener('change', (e) => {
+            const isChecked = e.target.checked;
+            document.querySelectorAll('.agent-checkbox').forEach(checkbox => {
+                checkbox.checked = isChecked;
+                const row = checkbox.closest('.agent-row');
+                if (row) row.classList.toggle('selected', isChecked);
+            });
+            updateMigrateButtonState();
+        });
+
+        function updateMigrateButtonState() {
+            const checkedBoxes = document.querySelectorAll('.agent-checkbox:checked');
+            const migrateButtons = document.querySelectorAll('.btn-migrate-action');
+            
+            migrateButtons.forEach(btn => {
+                btn.disabled = checkedBoxes.length === 0;
+            });
+
+            document.querySelectorAll('.selected_count_span').forEach(span => {
+                span.innerText = checkedBoxes.length;
+            });
+        }
+
+        // Submit/Migrate Selected Action
+        document.querySelectorAll('.btn-migrate-action').forEach(btn => {
+            btn.addEventListener('click', async () => {
+                const targetProject = document.getElementById('tgt_project').value.trim();
+                const targetLocation = document.getElementById('tgt_location').value;
+                const targetAppId = document.getElementById('tgt_app_id').value.trim();
+
+                if (!targetProject || !targetAppId) {
+                    showToast("Please specify Target Project and Target App ID", "error");
+                    return;
+                }
+
+                const selectedIds = Array.from(document.querySelectorAll('.agent-checkbox:checked'))
+                    .map(cb => cb.dataset.id);
+
+                const selectedAgentsData = loadedAgents.filter(a => selectedIds.includes(a.id));
+
+                // Disable all migrate buttons during migration
+                document.querySelectorAll('.btn-migrate-action').forEach(b => b.disabled = true);
+                showToast("Starting agent migrations... Please do not close the page.");
+
+                try {
+                    const response = await fetch('/api/migrate-agents', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            target_project: targetProject,
+                            target_location: targetLocation,
+                            target_app_id: targetAppId,
+                            agents: selectedAgentsData
+                        })
+                    });
+
+                    const result = await response.json();
+
+                    if (!response.ok) {
+                        throw new Error(result.error || "Failed migrating agents");
+                    }
+
+                    if (result.failedCount > 0) {
+                        showToast(`Migrated ${result.successCount} agents successfully. ${result.failedCount} failed.`, "error");
+                        result.failedAgents.forEach(item => {
+                            showToast(`Failed ${item.displayName}: ${item.error}`, "error");
+                        });
+                    } else {
+                        showToast(`All ${result.successCount} agents successfully migrated! 🎉`);
+                    }
+                } catch (err) {
+                    console.error(err);
+                    showToast(err.message, "error");
+                } finally {
+                    updateMigrateButtonState();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
